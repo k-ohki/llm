@@ -22,3 +22,14 @@ calc(['王様', '女'], ['男'], hide_inputs=False)       # 入力の単語を�
 calc(['東京', 'フランス'], ['日本'])
 calc(['寿司', 'イタリア'], ['日本'])
 calc(['飲む', '本'], ['水'])
+
+# ---------- 塩ラーメンと味噌ラーメンは似ている? ----------
+cos = lambda a, b: round(float(a @ b / np.linalg.norm(a) / np.linalg.norm(b)), 2)
+bowl = lambda taste: (vec(taste) + vec('ラーメン')) / 2          # 1語では載っていないので真ん中を取る
+TASTES = ['塩', '味噌', '醤油', '豚骨']
+mean = sum(bowl(t) for t in TASTES) / 4
+for b in TASTES[1:]:
+    print('塩 ×', b, '| 丸ごと', cos(bowl('塩'), bowl(b)), '| 味の言葉だけ', cos(vec('塩'), vec(b)),
+          '| ラーメンの平均から', cos(bowl('塩') - mean, bowl(b) - mean))
+print('対照実験 塩ラーメン × 電車ラーメン', cos(bowl('塩'), bowl('電車')))   # 「ラーメン」を共有するだけで出る値
+print('塩ラーメン × 寿司', cos(bowl('塩'), vec('寿司')))

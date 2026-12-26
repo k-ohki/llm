@@ -48,9 +48,9 @@ python3 build.py
 | `src/chapters.js` / `src/chapters.css` | 上の章の動く図、確認問題、見た目 |
 | `src/tiny.js` | ページ内で動く小さな Transformer(学習も含む) |
 | `src/tiny_weights.json` | その学習済みの重み |
-| `src/word_vectors.json` | 単語ベクトル263語 |
+| `src/word_vectors.json` | 単語ベクトル266語 |
 
 ## データの出典とライセンス
 
-- `src/word_vectors.json` と、`index.html` に埋め込んだ同じデータ: chiVe 1.1(Works Applications、Apache-2.0)を収録した spaCy [ja_core_news_md 3.8.0](https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0)(Explosion、CC BY-SA 4.0)から263語を抜き出し、8ビット整数に丸めたもの。この部分は [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) に従います。
+- `src/word_vectors.json` と、`index.html` に埋め込んだ同じデータ: chiVe 1.1(Works Applications、Apache-2.0)を収録した spaCy [ja_core_news_md 3.8.0](https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0)(Explosion、CC BY-SA 4.0)から266語を抜き出し、8ビット整数に丸めたもの。この部分は [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) に従います。
 - Gemma の重みは含まれていません。利用には Gemma の利用規約が適用されます。

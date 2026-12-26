@@ -50,11 +50,41 @@
   <h4 id="wnh">近い単語¦¦Nearest words</h4>
   <div class="bars" id="wnear"></div>
   <p class="small">近さは<b>コサイン類似度</b>:2つの矢印の向きがどれだけそろっているか(1 = 同じ向き、0 = 無関係)。¦¦Closeness is <b>cosine similarity</b>: how well two arrows line up (1 = same direction, 0 = unrelated).</p>
-  <label for="wsel">263語から選ぶ¦¦Choose from 263 words</label><select id="wsel" style="width:100%"></select>
+  <label for="wsel">266語から選ぶ¦¦Choose from 266 words</label><select id="wsel" style="width:100%"></select>
  </div>
 </div>
 
-<h3 class="sub"><span class="no">5.3</span><span>単語の計算機:王様 + 女性 = 女王?¦¦Word calculator: king + woman = queen?</span></h3>
+<h3 class="sub"><span class="no">5.3</span><span>塩ラーメンと味噌ラーメンは「似ている」?¦¦Are salt ramen and miso ramen “similar”?</span></h3>
+<p>まず予想してください。似ていると思いますか?¦¦Make a guess first. Are they similar?</p>
+<div class="row" id="rmv"><button data-v="1">似ている¦¦Similar</button><button data-v="0">似ていない¦¦Not similar</button></div>
+<p class="small" id="rmvt" aria-live="polite"></p>
+<p>「塩ラーメン」は、ここで使っている辞書に1語としては載っていません。そこで「塩」と「ラーメン」のベクトルの<b>真ん中</b>を塩ラーメンの代わりにします。ほかの味も同じ作り方です。¦¦“Salt ramen” is not in our dictionary as a single word. So we stand in the <b>midpoint</b> of “salt” and “ramen”, and make the other flavours the same way.</p>
+<div class="demo">
+ <div class="fig"><canvas id="rmap" aria-label="ラーメンの地図"></canvas></div>
+ <div class="panel">
+  <h3>ラーメンに寄って見る¦¦Move in on the ramen</h3>
+  <div class="sl"><span>寄る¦¦Closer</span><input type="range" id="rmz" min="0" max="1" step="0.01" value="0" aria-label="zoom"><output></output></div>
+  <p class="small" id="rmzt"></p>
+  <h3>比べる2杯¦¦The two bowls</h3>
+  <div class="calcrow" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)"><select id="rma" aria-label="A"></select><span>×</span><select id="rmb" aria-label="B"></select></div>
+  <h3>どこから見る?¦¦Seen from where?</h3>
+  <div class="row" id="rml"></div>
+  <div class="read" id="rmr"></div>
+ </div>
+</div>
+<div class="panel"><h3 id="rmbh"></h3><div class="bars wide" id="rmbars"></div><p class="small" id="rmbn"></p></div>
+<h4 class="big">0.85 をそのまま信じてよいか¦¦Can we take 0.85 at face value?</h4>
+<p>2杯とも半分は同じ「ラーメン」でできているので、数字は最初から高めに出ます。確かめるために、ありえない「電車ラーメン」も同じ方法で作って比べます。これが<b>対照実験</b>です。¦¦Both bowls are half made of the same “ramen”, so the score starts out high. To check, we build an impossible “train ramen” the same way and compare. That is a <b>control experiment</b>.</p>
+<div class="panel"><div class="bars wide" id="rmctl"></div><p class="small">電車ラーメンでも 0.64 あります。塩と味噌の近さを語れるのは、それを上回る分だけです。¦¦Even train ramen scores 0.64. Only the part above that says anything about salt and miso.</p></div>
+<h4 class="big">答え:「何と比べて、どの点で」を決めれば言える¦¦Answer: yes, once you say “compared with what, and in what respect”</h4>
+<ul class="steps">
+<li><b>食べ物全体の中では、似ている。</b>寿司やケーキ、電車と比べれば、2杯はすぐ隣です。¦¦<b>Among all foods, similar.</b> Next to sushi, cake or trains, the two bowls are neighbours.</li>
+<li><b>ラーメンどうしの中では、似ていないほう。</b>味噌にいちばん近いのは醤油で、塩は離れています。¦¦<b>Among ramen, not so similar.</b> Miso is closest to soy sauce; salt sits apart.</li>
+<li><b>これは味を測った数字ではない。</b>「文章の中で同じように使われるか」を測ったものです。味や栄養の近さは、別のデータがないと分かりません。¦¦<b>This does not measure taste.</b> It measures whether the words are used alike in text. Closeness in taste or nutrition needs other data.</li>
+</ul>
+<p class="note">真ん中を取る方法は単純なので、「塩ラーメン」と「ラーメン塩」が同じ点になります。LLM は語順も見ながら Attention で意味を組み立てるので、この2つを区別できます(第6章・第8章)。¦¦Taking the midpoint is crude: “salt ramen” and “ramen salt” land on the same point. An LLM builds meaning with Attention while seeing word order, so it can tell them apart (Chapters 6 and 8).</p>
+
+<h3 class="sub"><span class="no">5.4</span><span>単語の計算機:王様 + 女性 = 女王?¦¦Word calculator: king + woman = queen?</span></h3>
 <p>ベクトルなので足し算と引き算ができます。まず「王様 + 女性」を試し、次に「王様 − 男 + 女」と比べてください。結果は、答えのベクトルにいちばん向きが近い単語です。¦¦Vectors can be added and subtracted. Try “king + woman” first, then compare “king − man + woman”. The result is whichever word points most nearly the same way as the answer vector.</p>
 <div class="demo">
  <div class="fig"><canvas id="wpar" aria-label="ベクトルの平行四辺形"></canvas></div>
@@ -74,7 +104,7 @@
 <p class="small">「女 − 男」の矢印と、ほかの組の矢印の向きの近さ。無関係な組はほぼ0、男女の組はどれもはっきりプラスです。同じではないけれど、そろっている。だから計算が「だいたい」当たります。¦¦How well each pair's arrow lines up with “woman − man”. Unrelated pairs are near 0; every male/female pair is clearly positive. Not identical, but aligned, which is why the arithmetic works approximately.</p>
 <div class="bars wide" id="wdir"></div></div>
 
-<h3 class="sub"><span class="no">5.4</span><span>誰がこの数字を決めたのか¦¦Who chose these numbers?</span></h3>
+<h3 class="sub"><span class="no">5.5</span><span>誰がこの数字を決めたのか¦¦Who chose these numbers?</span></h3>
 <p>人は決めていません。「<b>周りに出てくる単語が似ていれば、似たベクトルにする</b>」という練習(第3章の勾配降下)を大量の文章で行った結果です。「王様」と「女王」は「城・国・治める」と一緒に出て、「女王」と「女」は「彼女・母」と一緒に出ます。この2種類の似方が、2つの別々の方向として残ります。¦¦No human did. They come from training (Chapter 3's gradient descent) on a simple goal: <b>words with similar neighbours get similar vectors</b>. “King” and “queen” both appear near “castle, country, rule”; “queen” and “woman” both appear near “she, mother”. Those two kinds of similarity survive as two separate directions.</p>
 <div class="qkv">
 <div><b class="q">うまくいかないこと¦¦Where it fails</b><span>「子猫 − 猫 + 犬 = 子犬」は当たりますが、「北京 − 中国 + エジプト」はカイロではなくアテネになります。王様の式も、1位は王女で女王は2位。「だいたい当たる」計算です。¦¦“Kitten − cat + dog = puppy” works, but “Beijing − China + Egypt” gives Athens, not Cairo. Even the king example ranks princess first and queen second. It is right only approximately.</span></div>
@@ -82,7 +112,7 @@
 <div><b class="v">LLM ではどうなる?¦¦What changes in an LLM?</b><span>ここでは1語 = 1つの固定ベクトルでした。LLM では、文脈を読むたびにベクトルが動きます。「はし」が橋なのか箸なのかを、周りの単語を見て決める。それをするのが次章の Attention です。¦¦Here each word had one fixed vector. In an LLM the vector moves as context is read. Settling meaning from the surroundings is the job of Attention, in the next chapter.</span></div>
 </div>
 <details class="code"><summary>Python(Google Colab)で同じ計算をする¦¦The same calculation in Python (Google Colab)</summary><pre>@@word_vectors@@</pre></details>
-<p class="small">単語ベクトル:chiVe 1.1(Works Applications、Apache-2.0)を収録した spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a>(Explosion、CC BY-SA 4.0)から263語を抜き出し、8ビット整数に丸めたものです。このデータ部分は CC BY-SA 4.0 に従います。¦¦Word vectors: 263 words extracted from spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a> (Explosion, CC BY-SA 4.0), which includes chiVe 1.1 (Works Applications, Apache-2.0), rounded to 8-bit integers. This data is provided under CC BY-SA 4.0.</p>
+<p class="small">単語ベクトル:chiVe 1.1(Works Applications、Apache-2.0)を収録した spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a>(Explosion、CC BY-SA 4.0)から266語を抜き出し、8ビット整数に丸めたものです。このデータ部分は CC BY-SA 4.0 に従います。¦¦Word vectors: 266 words extracted from spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a> (Explosion, CC BY-SA 4.0), which includes chiVe 1.1 (Works Applications, Apache-2.0), rounded to 8-bit integers. This data is provided under CC BY-SA 4.0.</p>
 </div></section>
 <!--NANO-->
 <section id="nanogpt" class="view"><div class="band">
