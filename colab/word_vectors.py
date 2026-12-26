@@ -1,0 +1,24 @@
+# 単語の足し算・引き算を、実際の日本語単語ベクトルで試す(Google Colab・CPUでOK)
+# 初回だけ: 下の行の先頭の # を外して実行し、モデルを入れる
+# !pip install -q spacy https://github.com/explosion/spacy-models/releases/download/ja_core_news_md-3.8.0/ja_core_news_md-3.8.0-py3-none-any.whl
+import numpy as np, spacy
+nlp = spacy.load('ja_core_news_md')
+vec = lambda w: nlp.vocab[w].vector / np.linalg.norm(nlp.vocab[w].vector)
+
+WORDS = '王様 女王 国王 王妃 王女 王子 姫 男 女 男性 女性 父 母 兄 姉 夫 妻 息子 娘 日本 東京 フランス パリ イギリス ロンドン ドイツ ベルリン 寿司 パスタ 日本酒 ワイン 夏 冬 暑い 寒い 飲む 読む 水 本 猫 犬 子猫 子犬'.split()
+WORDS = [w for w in WORDS if nlp.vocab[w].has_vector]
+E = np.stack([vec(w) for w in WORDS])                 # 単語数 × 300 の行列
+
+def calc(plus, minus=(), top=5, hide_inputs=True):
+    q = sum(vec(w) for w in plus) - sum((vec(w) for w in minus), np.zeros(300))
+    score = E @ (q / np.linalg.norm(q))               # 全単語とのコサイン類似度 = 行列の積1回
+    skip = set(plus) | set(minus) if hide_inputs else set()
+    best = [i for i in np.argsort(-score) if WORDS[i] not in skip][:top]
+    print(' + '.join(plus), *(f'− {m}' for m in minus), '→', [(WORDS[i], round(float(score[i]), 2)) for i in best])
+
+calc(['王様', '女性'], hide_inputs=False)             # 足すだけ
+calc(['王様', '女'], ['男'])                          # 男を引いて女を足す
+calc(['王様', '女'], ['男'], hide_inputs=False)       # 入力の単語を隠さない場合
+calc(['東京', 'フランス'], ['日本'])
+calc(['寿司', 'イタリア'], ['日本'])
+calc(['飲む', '本'], ['水'])

@@ -1,0 +1,257 @@
+<!--TOP-->
+<section id="top" class="view cover"><div class="band">
+<div class="hero hero2">
+ <div>
+  <h1>手でさわるLLM入門¦¦Hands-on Intro to LLMs</h1>
+  <p class="lead">LLM がしているのは「次の1語を当てる」計算のくり返しです。このページでは、その計算を行列1枚から組み立て、最後に、スマートフォンでも動く本物のモデル Gemma 3 270M の重みファイルを開いて中を見ます。¦¦An LLM repeats one computation: guess the next word. This page builds that computation up from a single matrix, and ends by opening the weight file of a real model small enough for a phone, Gemma 3 270M.</p>
+  <div class="row"><a class="btn go" href="#matrix2">第1章から始める¦¦Start with Chapter 1</a><a class="btn" href="#gemma">Gemma の章へ¦¦Go to the Gemma chapters</a></div>
+ </div>
+ <div class="panel heroP">
+  <h3>このページの中で動いている小さなLLM¦¦A small LLM running inside this page</h3>
+  <div class="tokline" id="h0tok"></div>
+  <div class="bars" id="h0bar"></div>
+  <h4>誰の好物を聞く?¦¦Whose favourite are we asking about?</h4>
+  <div class="row" id="h0ask"></div>
+  <h4>好物を入れ替える¦¦Swap the favourites</h4>
+  <div class="row"><button id="h0swap">2匹の好物を入れ替える¦¦Swap what the two animals like</button></div>
+  <p class="small">答えは覚えているのではなく、毎回、前の文から探しています。この仕組みは第8章で学習させ、第11章で中を開きます。¦¦The answer is not memorised: it is looked up in the earlier text every time. You train this in Chapter 8 and open it up in Chapter 11.</p>
+ </div>
+</div>
+<div id="cards"></div>
+<h3 class="sub" style="margin-top:36px">進め方¦¦How to use this page</h3>
+<ol class="steps">
+<li><b>予想してから触る</b>:スライダーを動かす前に「どうなるはずか」を一言で決めておくと、外れたときに理解が進みます。¦¦<b>Predict, then touch</b>: decide what should happen before you move a slider. Being wrong is where you learn.</li>
+<li><b>数式は図のあと</b>:先に図で動きを見て、それから数字を確かめてください。¦¦<b>Pictures before formulas</b>: watch the movement first, then check the numbers.</li>
+<li><b>章末の確認</b>:2問ずつあります。迷ったら、その節の図に戻れば確かめられます。¦¦<b>Check yourself</b>: two questions end each chapter. If unsure, go back to that section's figure.</li>
+<li><b>コード</b>:各章の Python はコピーして Google Colab に貼れば動きます。第1〜4章と寄り道の短いコードは、同じノートブックで上から順に実行してください。¦¦<b>Code</b>: paste each chapter's Python into Google Colab. Run the short snippets of Chapters 1–4 and the side trip in order in one notebook. Code comments are in Japanese.</li>
+</ol>
+</div></section>
+<!--WORDS-->
+<section id="words" class="view"><div class="band">
+<h2><small>第5章¦¦Chapter 5</small><span>単語をベクトルにする:王様 − 男 + 女 は?¦¦Turning words into vectors: what is king − man + woman?</span></h2>
+<p class="lead">行列が動かせるのは数だけです。そこで文を小さな単位に切り、1つ1つを「数の並び」に置き換えます。うまく置き換えると、意味の足し算・引き算までできるようになります。¦¦Matrices can only move numbers. So we cut text into small pieces and replace each piece with a list of numbers. Done well, this even lets us add and subtract meaning.</p>
+<h3 class="sub"><span class="no">5.1</span><span>文をトークンに切る¦¦Cutting text into tokens</span></h3>
+<p>LLM は文字でも単語でもなく<b>トークン</b>という単位で読みます。作り方の代表が BPE です。1文字ずつから始めて、<b>いちばん多く隣り合う2つをくっつける</b>、をくり返します。よく出る並びほど長い1個になります。¦¦LLMs read <b>tokens</b>, which are neither letters nor words. The classic way to make them is BPE: start from single characters and repeatedly <b>glue together the most frequent neighbouring pair</b>. Common sequences end up as one long piece.</p>
+<div class="panel">
+ <textarea id="bpeT" aria-label="BPE" style="min-height:70px"></textarea>
+ <div class="row"><button class="go" id="bpe1">1回くっつける¦¦Merge once</button><button id="bpe10">10回くっつける¦¦Merge 10 times</button><button id="bpe0">最初に戻す¦¦Start over</button></div>
+ <div class="tokline" id="bpeO"></div>
+ <div class="read" id="bpeR"></div>
+</div>
+<p class="note">本物はこれを大量の文章で行います。Gemma 3 270M のトークンは 262,144 種類。文は「トークン番号の並び」になり、番号ごとに表の1行(ベクトル)を引きます。この表が<b>埋め込み</b>です。¦¦Real models do this on huge amounts of text. Gemma 3 270M has 262,144 kinds of token. Text becomes a list of token numbers, and each number selects one row (a vector) of a table. That table is the <b>embedding</b>.</p>
+
+<h3 class="sub"><span class="no">5.2</span><span>意味の地図を見る¦¦A map of meaning</span></h3>
+<p>ここから先は<b>本物の単語ベクトル</b>です(大量の日本語ウェブ文章から作られた chiVe。1語 = 300個の数)。300次元はそのまま見えないので、「男→女」「会社員→国王」という2つの方向だけを取り出して平面に置きました。¦¦From here on these are <b>real word vectors</b> (chiVe, built from a large Japanese web corpus; one word = 300 numbers). We cannot see 300 dimensions, so the map keeps only two directions: “man→woman” and “office worker→king”.</p>
+<div class="demo">
+ <div class="fig"><canvas id="wmap" aria-label="単語の地図"></canvas></div>
+ <div class="panel">
+  <h3>単語をタップ¦¦Tap a word</h3>
+  <p class="small">性別を教えたことは一度もないのに、男女の組はどれも左右に分かれます。¦¦Nobody ever told it about gender, yet every male/female pair splits left and right.</p>
+  <h4 id="wnh">近い単語¦¦Nearest words</h4>
+  <div class="bars" id="wnear"></div>
+  <p class="small">近さは<b>コサイン類似度</b>:2つの矢印の向きがどれだけそろっているか(1 = 同じ向き、0 = 無関係)。¦¦Closeness is <b>cosine similarity</b>: how well two arrows line up (1 = same direction, 0 = unrelated).</p>
+  <label for="wsel">263語から選ぶ¦¦Choose from 263 words</label><select id="wsel" style="width:100%"></select>
+ </div>
+</div>
+
+<h3 class="sub"><span class="no">5.3</span><span>単語の計算機:王様 + 女性 = 女王?¦¦Word calculator: king + woman = queen?</span></h3>
+<p>ベクトルなので足し算と引き算ができます。まず「王様 + 女性」を試し、次に「王様 − 男 + 女」と比べてください。結果は、答えのベクトルにいちばん向きが近い単語です。¦¦Vectors can be added and subtracted. Try “king + woman” first, then compare “king − man + woman”. The result is whichever word points most nearly the same way as the answer vector.</p>
+<div class="demo">
+ <div class="fig"><canvas id="wpar" aria-label="ベクトルの平行四辺形"></canvas></div>
+ <div class="panel">
+  <h3>式を選ぶ¦¦Choose an expression</h3>
+  <div class="row" id="wpre"></div>
+  <div class="calcrow"><select id="wa" aria-label="A"></select><span>−</span><select id="wb" aria-label="B"></select><span>+</span><select id="wc" aria-label="C"></select></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="whide" checked> <span>式に使った単語を答えから除く¦¦Leave the input words out of the answer</span></label></div>
+  <h4>答えに近い単語¦¦Words closest to the answer</h4>
+  <div class="bars" id="wres"></div>
+  <div class="read" id="wsay"></div>
+ </div>
+</div>
+<h4 class="big">なぜ「男」を引くのか¦¦Why subtract “man”?</h4>
+<p>「王様」には <b>王族らしさ</b> と <b>男らしさ</b> が両方入っています。女性を足すだけでは男らしさが残り、王様と女性の中間、つまり両方にほどほど似た場所に着くだけです。男を引くと王族らしさだけが残り、そこへ女を足すと「王族の女性」の近くに着きます。図の平行四辺形がこれです。¦¦“King” contains both <b>royalty</b> and <b>maleness</b>. Adding “woman” leaves the maleness in, so you land halfway between king and woman. Subtracting “man” leaves just the royalty; adding “woman” then lands near “royal woman”. That is the parallelogram in the figure.</p>
+<div class="panel"><h3>「女らしさの方向」は、どの組でも同じ?¦¦Is the “female direction” the same for every pair?</h3>
+<p class="small">「女 − 男」の矢印と、ほかの組の矢印の向きの近さ。無関係な組はほぼ0、男女の組はどれもはっきりプラスです。同じではないけれど、そろっている。だから計算が「だいたい」当たります。¦¦How well each pair's arrow lines up with “woman − man”. Unrelated pairs are near 0; every male/female pair is clearly positive. Not identical, but aligned, which is why the arithmetic works approximately.</p>
+<div class="bars wide" id="wdir"></div></div>
+
+<h3 class="sub"><span class="no">5.4</span><span>誰がこの数字を決めたのか¦¦Who chose these numbers?</span></h3>
+<p>人は決めていません。「<b>周りに出てくる単語が似ていれば、似たベクトルにする</b>」という練習(第3章の勾配降下)を大量の文章で行った結果です。「王様」と「女王」は「城・国・治める」と一緒に出て、「女王」と「女」は「彼女・母」と一緒に出ます。この2種類の似方が、2つの別々の方向として残ります。¦¦No human did. They come from training (Chapter 3's gradient descent) on a simple goal: <b>words with similar neighbours get similar vectors</b>. “King” and “queen” both appear near “castle, country, rule”; “queen” and “woman” both appear near “she, mother”. Those two kinds of similarity survive as two separate directions.</p>
+<div class="qkv">
+<div><b class="q">うまくいかないこと¦¦Where it fails</b><span>「子猫 − 猫 + 犬 = 子犬」は当たりますが、「北京 − 中国 + エジプト」はカイロではなくアテネになります。王様の式も、1位は王女で女王は2位。「だいたい当たる」計算です。¦¦“Kitten − cat + dog = puppy” works, but “Beijing − China + Egypt” gives Athens, not Cairo. Even the king example ranks princess first and queen second. It is right only approximately.</span></div>
+<div><b class="k">偏りも学ぶ¦¦It learns bias too</b><span>「医者 − 男性 + 女性」を試すと「看護師」が上位に来ます。世の中の文章にある偏りが、そのまま方向になるからです。¦¦Try “doctor − man + woman”: “nurse” comes near the top. Biases in the text become directions in the space.</span></div>
+<div><b class="v">LLM ではどうなる?¦¦What changes in an LLM?</b><span>ここでは1語 = 1つの固定ベクトルでした。LLM では、文脈を読むたびにベクトルが動きます。「はし」が橋なのか箸なのかを、周りの単語を見て決める。それをするのが次章の Attention です。¦¦Here each word had one fixed vector. In an LLM the vector moves as context is read. Settling meaning from the surroundings is the job of Attention, in the next chapter.</span></div>
+</div>
+<details class="code"><summary>Python(Google Colab)で同じ計算をする¦¦The same calculation in Python (Google Colab)</summary><pre>@@word_vectors@@</pre></details>
+<p class="small">単語ベクトル:chiVe 1.1(Works Applications、Apache-2.0)を収録した spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a>(Explosion、CC BY-SA 4.0)から263語を抜き出し、8ビット整数に丸めたものです。このデータ部分は CC BY-SA 4.0 に従います。¦¦Word vectors: 263 words extracted from spaCy <a href="https://github.com/explosion/spacy-models/releases/tag/ja_core_news_md-3.8.0">ja_core_news_md 3.8.0</a> (Explosion, CC BY-SA 4.0), which includes chiVe 1.1 (Works Applications, Apache-2.0), rounded to 8-bit integers. This data is provided under CC BY-SA 4.0.</p>
+</div></section>
+<!--NANO-->
+<section id="nanogpt" class="view"><div class="band">
+<h2><small>第8章¦¦Chapter 8</small><span>Transformer を組み立てて、ここで学習させる¦¦Build a Transformer and train it here</span></h2>
+<p class="lead">第7章のモデルは直前の1文字しか見られませんでした。Attention を入れて、前の文から答えを探せるモデルにします。部品はすべて前の章に出てきたものです。¦¦Chapter 7's model saw only one previous character. Now we add Attention so it can look things up in earlier text. Every part has already appeared in a previous chapter.</p>
+<h3 class="sub"><span class="no">8.1</span><span>1つのブロックの中身¦¦Inside one block</span></h3>
+<p>中心は、トークンごとに1本ずつ流れる<b>残差ストリーム</b>(数の並び)です。各部品はこの流れを読み、計算結果を<b>足し戻します</b>。タップすると役割が出ます。¦¦At the centre is the <b>residual stream</b>: one list of numbers flowing along for each token. Each part reads the stream and <b>adds its result back</b>. Tap a part to see its job.</p>
+<div class="demo top">
+ <div class="panel"><div class="block" id="blk"></div></div>
+ <div class="panel"><h3 id="blkh"></h3><p id="blkp"></p><p class="small" id="blkw"></p></div>
+</div>
+<h3 class="sub"><span class="no">8.2</span><span>語順はどう伝わる?:回転行列(RoPE)¦¦How does word order get in? Rotation matrices (RoPE)</span></h3>
+<p>Attention の内積だけでは語順が分かりません。そこで Q と K を<b>位置の分だけ回します</b>。第1章の回転行列です。2本を同じだけずらしても角度の差は変わらないので、内積は「何個離れているか」だけで決まります。¦¦Attention's dot product alone ignores word order. So Q and K are <b>rotated by an amount set by their position</b>, using Chapter 1's rotation matrix. Shifting both by the same amount leaves the angle between them unchanged, so the dot product depends only on how far apart they are.</p>
+<div class="demo">
+ <div class="fig"><canvas id="rope" aria-label="RoPE"></canvas></div>
+ <div class="panel">
+  <div class="sl"><span>Q の位置¦¦Q position</span><input type="range" id="rq" min="0" max="20" value="6" aria-label="Q position"><output></output></div>
+  <div class="sl"><span>K の位置¦¦K position</span><input type="range" id="rk" min="0" max="20" value="3" aria-label="K position"><output></output></div>
+  <div class="row"><button class="go" id="rboth">両方を1つ後ろへ¦¦Move both one step later</button></div>
+  <div class="read" id="rr"></div>
+ </div>
+</div>
+<h3 class="sub"><span class="no">8.3</span><span>ゼロから学習させる¦¦Train it from scratch</span></h3>
+<p>教材は「<b>ねこは さかな が すき 。いぬは にく が すき 。… ねこは さかな を たべた 。</b>」という短い文です。誰が何を好きかは毎回ランダムなので、丸暗記では当たりません。<b>前の文を見に行く方法</b>を自分で発見できるかの勝負です。¦¦The lessons are short texts: “<b>cat: fish liked. dog: meat liked. … cat: fish eaten.</b>” (the Japanese tokens are ねこは さかな が すき …). Who likes what is random every time, so memorising fails. Can it discover <b>how to look back</b>?</p>
+<div class="demo top">
+ <div class="panel">
+  <div class="row"><button class="go" id="ttrain">▶ 学習¦¦▶ Train</button><button id="treset">リセット¦¦Reset</button></div>
+  <div class="kpi"><div>ステップ¦¦Step<b id="tstep">0</b></div><div>損失¦¦Loss<b id="tloss">–</b></div><div>好物を当てた率¦¦Favourites recalled<b id="tacc">–</b></div></div>
+  <div class="fig" style="min-height:170px;margin-top:10px"><canvas id="tch" aria-label="学習曲線"></canvas></div>
+  <p class="small">緑 = 正答率、青 = 損失。最初はでたらめで、まず「出てきた食べ物のどれか」と答える段階(約50%)まで上がります。そのあと「誰の好物か」を引く回路ができ、90%を超えます。目安は1分前後で、端末によって変わります。¦¦Green = accuracy, blue = loss. It starts at random, then reaches about 50% by naming either food it has seen. After that a circuit for “whose favourite?” forms and accuracy passes 90%. Expect around a minute, depending on your device.</p>
+ </div>
+ <div class="panel">
+  <h3>最後の「ねこは」は、どこを見ている?¦¦Where is the last “cat” looking?</h3>
+  <div id="tatt"></div>
+  <p class="small">層2の4つのヘッドの注目先。学習が進むと、どれかのヘッドが「さかな」を強く見るようになります。¦¦The four heads of layer 2. As training goes on, at least one head locks on to さかな (fish).</p>
+  <h4>次の予想¦¦Next-word guess</h4>
+  <div class="bars" id="tnext"></div>
+ </div>
+</div>
+<h4 class="big">何が起きたのか:2段がまえの検索¦¦What happened? A two-step lookup</h4>
+<ol class="steps">
+<li><b>層1</b>:「さかな」の位置が、1つ前の「ねこは」を見て「私の前はねこだった」と名札に書き込む。¦¦<b>Layer 1</b>: the position of さかな (fish) looks one step back and writes “the word before me was cat” on its name tag.</li>
+<li><b>層2</b>:最後の「ねこは」が「前がねこだった単語は?」と問い合わせ、「さかな」を見つけて写す。¦¦<b>Layer 2</b>: the final ねこは (cat) asks “which word came after cat?”, finds さかな and copies it.</li>
+</ol>
+<p>これは典型的な形です。実際のこの小型モデルでは、仕事が複数のヘッドと MLP に分かれています(第11章で1つずつ止めて確かめられます)。この形は<b>帰納ヘッド(induction head)</b>と呼ばれ、本物の LLM でも見つかっています。例を見せると真似できる「文脈内学習」を支える仕組みの1つと考えられています。Attention だけの小さなモデルでは、層が1つだと作れず、2層で初めて現れることが報告されています。¦¦That is the textbook form. In this small model the work is actually shared among several heads and the MLPs (Chapter 11 lets you switch them off one by one). The pattern is called an <b>induction head</b>. It has been found in real LLMs and is thought to be one of the mechanisms behind in-context learning, the ability to imitate examples in the prompt. In small attention-only models it has been reported to appear with two layers but not with one.</p>
+<details class="code"><summary>PyTorch で同じモデルを作る(Google Colab、全体)¦¦The same model in PyTorch (Google Colab, complete)</summary><pre>@@tiny_gpt@@</pre></details>
+<p class="note">次の一歩は Andrej Karpathy さんの <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a>。同じ骨格を GPT-2 の大きさまで学習させられます。¦¦For the next step, see Andrej Karpathy's <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a>, which trains the same skeleton up to GPT-2 size.</p>
+</div></section>
+<!--GEMMA-->
+<section id="gemma" class="view"><div class="band">
+<h2><small>第9章¦¦Chapter 9</small><span>いちばん小さい Gemma の設計図を読む¦¦Reading the blueprint of the smallest Gemma</span></h2>
+<p class="lead">題材は <b>Gemma 3 270M</b>。Google DeepMind が公開している Gemma の中でいちばん小さく、スマートフォンの中だけで動かせます。中の骨格は、第8章で作ったものと同じです。¦¦Our subject is <b>Gemma 3 270M</b>, the smallest Gemma that Google DeepMind has released, able to run entirely on a phone. Its skeleton is the same as the one you built in Chapter 8.</p>
+<h3 class="sub"><span class="no">9.1</span><span>第8章のモデルと並べる¦¦Side by side with Chapter 8's model</span></h3>
+<div class="cmpwrap"><table class="cmp gm" id="gcmp"></table></div>
+<h3 class="sub"><span class="no">9.2</span><span>18層の地図¦¦Map of the 18 layers</span></h3>
+<p>層をタップすると、その層にある行列の名前と大きさが出ます。¦¦Tap a layer to list the matrices inside it with their sizes.</p>
+<div class="demo top">
+ <div class="panel"><div class="lgrid" id="glay"></div>
+ <p class="small"><span class="lk f"></span> 全体を見る層¦¦<span class="lk f"></span> looks at the whole text</p><p class="small"><span class="lk s"></span> 直前512トークンだけ見る層¦¦<span class="lk s"></span> looks at the last 512 tokens only</p></div>
+ <div class="panel"><h3 id="glh"></h3><p class="small" id="gln"></p><div style="overflow-x:auto"><table class="att gt" id="glt"></table></div></div>
+</div>
+<h3 class="sub"><span class="no">9.3</span><span>2億7千万個の数は、どこにある?¦¦Where are the 270 million numbers?</span></h3>
+<p>6割以上は、入口と出口で使う<b>埋め込み表</b>です。26万種類のトークンに640個ずつ数を持たせるので、モデルが小さくても表は大きくなります。考える部分(18層)は約1億個です。¦¦More than 60% is the <b>embedding table</b> used at the entrance and the exit. With 640 numbers for each of 262,144 tokens, the table stays big even in a small model. The part that thinks, the 18 layers, has about 100 million.</p>
+<div class="panel"><div class="bars wide" id="gsz"></div>
+<div class="row" id="gbit"></div><div class="read" id="gmem"></div></div>
+<h3 class="sub"><span class="no">9.4</span><span>小さく速くするための3つの工夫¦¦Three tricks to be small and fast</span></h3>
+<div class="qkv">
+<div><b class="q">① 見る範囲を区切る¦¦① Limit the view</b><span>6層のうち5層は直前512トークンだけを見ます(スライディングウィンドウ)。残り1層が全体を見て、遠くの情報を運びます。¦¦Five of every six layers see only the last 512 tokens (a sliding window). The sixth sees everything and carries distant information.</span></div>
+<div><b class="k">② K と V を1組にする¦¦② Share one K and V</b><span>4つのヘッドは Q だけを別々に持ち、K と V は同じ1組を使います。覚えておく量(KV キャッシュ)が 1/4 になります。¦¦The four heads each have their own Q but share a single K and V. What must be remembered (the KV cache) drops to a quarter.</span></div>
+<div><b class="v">③ ゲート付き MLP¦¦③ Gated MLP</b><span>第4章の「行列+活性化」に、もう1枚の行列との<b>掛け算</b>を足した形です:down( GELU(gate·x) × up·x )。¦¦Chapter 4's “matrix + activation” with an extra <b>multiplication</b> by a second matrix: down( GELU(gate·x) × up·x ).</span></div>
+</div>
+<div class="panel"><h3>①と②の効き目:KV キャッシュの大きさ¦¦What ① and ② buy: size of the KV cache</h3>
+<div class="sl"><span>文の長さ¦¦Text length</span><input type="range" id="kvT" min="7" max="15" step="1" value="13" aria-label="tokens"><output></output></div>
+<div class="bars wide" id="kvB"></div><p class="small">16ビットで持つ場合の計算値。¦¦Calculated for 16-bit values.</p></div>
+<p class="note"><b>もう1つ上のモバイル向け:Gemma 4 E2B</b><br>画像と音声も読める、約19倍の大きさのモデルです。骨格は同じで、後ろの20層が前の層の K・V を借りる工夫と、層ごとの小さな埋め込み表(PLE)が加わっています。270M に慣れたら、第11章のコードの MODEL を差し替えて比べられます。¦¦<b>The next mobile model up: Gemma 4 E2B</b><br>About 19 times larger, it also reads images and audio. The skeleton is the same, with two additions: the last 20 layers borrow K and V from earlier layers, and every layer gets its own small embedding table (PLE). Once you know 270M, swap MODEL in Chapter 11's code to compare.</p>
+<p class="small">出典:<a href="https://developers.googleblog.com/en/introducing-gemma-3-270m/">Google の発表</a>、<a href="https://huggingface.co/google/gemma-3-270m">モデルページ</a>、<a href="https://huggingface.co/unsloth/gemma-3-270m-it/blob/main/config.json">設定値(公開コピー)</a>。行列の形と個数は、この設定から計算したものです。利用には Gemma の利用規約への同意が必要です。¦¦Sources: <a href="https://developers.googleblog.com/en/introducing-gemma-3-270m/">Google's announcement</a>, <a href="https://huggingface.co/google/gemma-3-270m">model page</a>, <a href="https://huggingface.co/unsloth/gemma-3-270m-it/blob/main/config.json">configuration (public copy)</a>. Shapes and counts are computed from this configuration. Use requires accepting the Gemma terms.</p>
+</div></section>
+<!--FILE-->
+<section id="weights" class="view"><div class="band">
+<h2><small>第10章¦¦Chapter 10</small><span>重みファイルを開く¦¦Opening a weight file</span></h2>
+<p class="lead">「モデル」の正体は、数がびっしり並んだ1つのファイルです。Gemma 3 270M なら 536 MB。中を開くと、第9章の行列がそのまま入っています。¦¦A “model” is one file packed with numbers: 536 MB for Gemma 3 270M. Open it and you find the matrices from Chapter 9.</p>
+<h3 class="sub"><span class="no">10.1</span><span>safetensors の中身を見る¦¦Look inside a safetensors file</span></h3>
+<p>作りは単純で、<b>①目次の長さ(8バイト)→ ②目次(JSON)→ ③数値</b>の順に並ぶだけです。目次に「名前・型・形・何バイト目から」が書いてあるので、必要な行列だけを読めます。¦¦The format is simple: <b>① length of the index (8 bytes) → ② index (JSON) → ③ the numbers</b>. The index lists each matrix's name, type, shape and position, so you can read just the one you want.</p>
+<div class="demo top">
+ <div class="panel">
+  <h3>ファイルを選ぶ¦¦Choose a file</h3>
+  <div class="row"><button class="go" id="stdemo">このページの小型モデルを開く¦¦Open this page's small model</button></div>
+  <label for="stfile">自分の .safetensors を開く¦¦Open your own .safetensors</label>
+  <input type="file" id="stfile" style="width:100%;font-size:15px">
+  <p class="small">ファイルはどこにも送信されません。目次と、選んだ行列の一部だけを端末の中で読むので、536 MB の Gemma 3 270M も、もっと大きなファイルもそのまま開けます。¦¦Nothing is uploaded. Only the index and part of the matrix you pick are read, on your device, so the 536 MB Gemma 3 270M file, or a much larger one, opens as is.</p>
+  <div class="read" id="stsum"></div>
+  <input type="text" id="stq" placeholder="q_proj" aria-label="名前で絞り込む" class="tin">
+  <div class="stlist" id="stlist"></div>
+ </div>
+ <div class="panel">
+  <h3 id="stn"></h3><p class="small" id="sti"></p>
+  <canvas id="sthm" class="sq" aria-label="ヒートマップ"></canvas>
+  <p class="small">左上の最大48×48。青 = プラス、赤 = マイナス。¦¦Top-left corner, up to 48×48. Blue = positive, red = negative.</p>
+  <div class="fig" style="min-height:150px"><canvas id="sthi" aria-label="ヒストグラム"></canvas></div>
+  <div class="read" id="stst"></div>
+ </div>
+</div>
+<p class="note">見どころ:重みは、0を中心にした山形に並ぶのがふつうです。飛び抜けて大きな値が少ないほど、次の「丸め」のずれも小さくなります。¦¦What to notice: weights usually form a hill centred on 0. The fewer extreme values there are, the smaller the error from the rounding below.</p>
+<h3 class="sub"><span class="no">10.2</span><span>1個の数は何ビット?¦¦How many bits per number?</span></h3>
+<p>Gemma 3 270M の配布ファイルは <b>bfloat16</b>。1個を16個の0/1で表します。ビットをタップして変えてみてください。¦¦Gemma 3 270M is distributed in <b>bfloat16</b>: 16 zeros and ones per number. Tap the bits to flip them.</p>
+<div class="panel">
+ <div class="bits" id="bfb"></div>
+ <div class="read" id="bfr"></div>
+ <div class="row" id="bfp"></div>
+</div>
+<h4 class="big">4ビットまで丸める(量子化)¦¦Rounding down to 4 bits (quantization)</h4>
+<p>32個ずつまとめて「いちばん大きい値」を目盛りの基準にし、各数をいちばん近い目盛りに丸めます。下は、このページの小型モデルの本物の重み32個です。¦¦Take 32 numbers at a time, set the scale from the largest, and round each number to the nearest mark. Below are 32 real weights from this page's small model.</p>
+<div class="demo">
+ <div class="fig"><canvas id="qz" aria-label="量子化"></canvas></div>
+ <div class="panel"><div class="sl"><span>ビット数¦¦Bits</span><input type="range" id="qb" min="2" max="8" value="4" aria-label="bits"><output></output></div><div class="read" id="qr"></div>
+ <h4>丸めたモデルは、まだ答えられる?¦¦Can the rounded model still answer?</h4><div class="read" id="qm"></div></div>
+</div>
+<h3 class="sub"><span class="no">10.3</span><span>Gemma のファイルを覗く(GPU不要)¦¦Peek into the Gemma file (no GPU needed)</span></h3>
+<p>全部をダウンロードする必要はありません。ウェブには「何バイト目から何バイト目まで」と頼む方法(Range)があるので、目次と欲しい行だけを取り寄せます。¦¦You do not need to download the whole file. The web lets you ask for “bytes from here to there” (a Range request), so we fetch only the index and the rows we want.</p>
+<details class="code" open><summary>① 目次を読む・② 1行だけ読む¦¦① Read the index, ② read a single row</summary><pre>@@gemma_1_header@@</pre></details>
+<details class="code"><summary>③ Gemma 自身の埋め込みで king − man + woman¦¦③ king − man + woman with Gemma's own embeddings</summary><pre>@@gemma_2_embedding@@</pre></details>
+<p class="small">③は第5章と同じ計算です。LLM の埋め込み表は「文脈を読む前の出発点」なので、単語ベクトル専用に作られたものほどきれいに当たるとは限りません。どこまで当たるかを確かめるのも実験です。¦¦③ repeats Chapter 5's calculation. An LLM's embedding table is only the starting point before context is read, so it may not work as neatly as vectors made for the purpose. Finding out how well it does is the experiment.</p>
+</div></section>
+<!--INSIDE-->
+<section id="inside" class="view"><div class="band">
+<h2><small>第11章¦¦Chapter 11</small><span>動いているモデルの中を見る¦¦Watching a model think</span></h2>
+<p class="lead">重みは止まっている部品です。文を入れて動かすと、層ごとに途中の値が生まれます。それを取り出せば「どの層で答えが決まったか」「どこを見たか」が分かります。¦¦Weights are parts at rest. Run text through them and every layer produces intermediate values. Take those out and you can see at which layer the answer appeared, and where the model looked.</p>
+<h3 class="sub"><span class="no">11.1</span><span>中身ビューア¦¦The inside viewer</span></h3>
+<div class="panel">
+ <h3>何を見る?¦¦What to look at</h3>
+ <div class="row"><button class="go" id="vtiny">このページの小型モデル¦¦This page's small model</button><label class="btn" for="vfile" style="cursor:pointer">Gemma の JSON を開く¦¦Open a Gemma JSON</label><input type="file" id="vfile" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+ <p class="small" id="vsrc"></p>
+ <div id="vedit"><h4>文を作る(単語をタップで追加)¦¦Write the text (tap words to add)</h4>
+ <div class="row" id="vpre"></div><div class="row tight" id="vwords"></div></div>
+</div>
+<h4 class="big">① ロジットレンズ:層ごとの「いまの予想」¦¦① Logit lens: the guess at each layer</h4>
+<p>途中の層の値を、むりやり出口の行列に通して単語に直します。下から上へ層が進みます。マスをタップすると候補が出ます。¦¦Push each layer's values straight through the exit matrix to turn them into words. Layers go from bottom to top. Tap a cell to see its candidates.</p>
+<div class="cmpwrap"><table class="lens" id="vlens"></table></div>
+<div class="panel"><h4 id="vlh" style="margin-top:0"></h4><div class="bars" id="vlb"></div></div>
+<h4 class="big">② 注目の地図:どこを見たか¦¦② Attention map: where it looked</h4>
+<div class="panel">
+ <div class="sl"><span>層¦¦Layer</span><input type="range" id="vlay" min="0" max="1" value="1" aria-label="layer"><output></output></div>
+ <div class="heads" id="vheads"></div>
+ <h4 id="vah"></h4>
+ <div class="tokline" id="vatt"></div>
+ <p class="small">小さな四角はヘッドごとの地図(縦 = 見る側、横 = 見られる側)。タップで選ぶと、上の表で選んだ位置がどこを見たかが濃さで出ます。大きな LLM では、先頭のトークンに注目が集まるヘッドがよく見つかっています。「見るものがない」ときの置き場所と考えられています。¦¦Each small square is one head's map (down = looking, across = looked at). Tap one and the shading shows where the position chosen above was looking. In large models many heads pile attention on the first token, thought to be a parking spot for “nothing to look at”.</p>
+</div>
+<h3 class="sub"><span class="no">11.2</span><span>止めてみる:本当にそれが原因か¦¦Switch it off: is it really the cause?</span></h3>
+<p>見ているだけでは「関係がありそう」までしか言えません。部品を1つ止めて答えが壊れたら、そこが必要だったと言えます(アブレーション)。止めたい部品をタップしてください。¦¦Watching only shows what seems related. If you switch a part off and the answer breaks, that part was needed (ablation). Tap the parts to switch off.</p>
+<div class="demo top">
+ <div class="panel"><p class="read" style="margin-top:0" id="abq"></p><div class="abg" id="abg"></div><div class="row"><button id="abz">全部オンに戻す¦¦Turn everything back on</button></div></div>
+ <div class="panel"><h3>いまの予想¦¦Current guess</h3><div class="bars" id="abb"></div>
+ <h4>1つずつ止めたときの正答率¦¦Accuracy with one part off at a time</h4><p class="small">まだ見たことのない文で測った結果¦¦Measured on unseen texts</p><div class="bars wide" id="abs"></div></div>
+</div>
+<h3 class="sub"><span class="no">11.3</span><span>本物の Gemma で同じことをする¦¦Do the same with the real Gemma</span></h3>
+<p>270M は小さいので、GPU なしの Colab を想定しています。④→⑤の順に実行し、できた <b>gemma_inside.json</b> を 11.1 で開くと、同じビューアに本物の18層が並びます。文は自由に変えられますが、小さなモデルなので、短い英文のほうが答えが安定しやすいです。¦¦270M is small, so this is written for Colab without a GPU. Run ④ then ⑤, and open the resulting <b>gemma_inside.json</b> in 11.1: the same viewer shows the real 18 layers. Use any text you like; with a model this small, short English sentences tend to work best.</p>
+<details class="code" open><summary>④ 本体を読み込む¦¦④ Load the model</summary><pre>@@gemma_3_load@@</pre></details>
+<details class="code"><summary>⑤ ロジットレンズと注目を取り出して JSON にする¦¦⑤ Extract the logit lens and attention as JSON</summary><pre>@@gemma_4_inspect@@</pre></details>
+<details class="code"><summary>⑥ ヘッドを止める・⑦ 方向を足して文の調子を変える¦¦⑥ Switch off heads, ⑦ add a direction to change the tone</summary><pre>@@gemma_5_ablate_steer@@</pre></details>
+<div class="qkv">
+<div><b class="q">⑤ を読むコツ¦¦Reading ⑤</b><span>浅い層の予想は無関係な単語になりがちです。何層目で答えの候補が現れ、何層目で1位が固まるかを追ってください。¦¦Guesses in early layers are often unrelated words. Track the layer where the answer first appears and the layer where it settles in first place.</span></div>
+<div><b class="k">⑥ を読むコツ¦¦Reading ⑥</b><span>大きなモデルは代わりの回路を持つので、1つ止めても壊れないことがよくあります。「変化なし」は「無関係」の証明ではありません。¦¦Large models have backup circuits, so one missing head often changes nothing. “No change” does not prove “not involved”.</span></div>
+<div><b class="v">⑦ は第5章の応用¦¦⑦ is Chapter 5 again</b><span>「嬉しい文 − 悲しい文」という方向を途中の層に足します。王様 − 男 + 女 と同じ引き算と足し算です。強さを上げすぎると文が崩れます。¦¦It adds the direction “happy text − sad text” at a middle layer: the same arithmetic as king − man + woman. Push the strength too far and the text falls apart.</span></div>
+</div>
+<h3 class="sub"><span class="no">11.4</span><span>その先の道具¦¦Where to go next</span></h3>
+<ul class="steps">
+<li><b>スパースオートエンコーダ(SAE)</b>:1つのニューロンは複数の意味に反応しがちです。SAE はそれを、意味ごとの細かい「特徴」にほどく道具です。¦¦<b>Sparse autoencoders (SAEs)</b>: a single neuron tends to respond to several meanings. An SAE untangles them into finer “features”, ideally one meaning each.</li>
+<li><b><a href="https://deepmind.google/models/gemma/gemma-scope/">Gemma Scope 2</a></b>:Google DeepMind が公開した、<b>Gemma 3</b> の全層用の SAE 集。270M 用もあるので、この章で見た層の続きをそのまま調べられます。¦¦<b><a href="https://deepmind.google/models/gemma/gemma-scope/">Gemma Scope 2</a></b>: SAEs published by Google DeepMind for every layer of <b>Gemma 3</b>, including 270M, so you can keep digging into the very layers you saw here.</li>
+<li><b>自分用に育てる(ファインチューニング)</b>:270M は、分類や抜き出しのような1つの仕事に合わせて追加学習する使い方を想定したモデルです(<a href="https://developers.googleblog.com/en/introducing-gemma-3-270m/">Google の発表</a>)。追加学習の前後で⑤を実行すると、中がどう変わったかを比べられます。¦¦<b>Fine-tune your own</b>: 270M is designed to be trained further for one job, such as classification or extraction (<a href="https://developers.googleblog.com/en/introducing-gemma-3-270m/">Google's announcement</a>). Run ⑤ before and after to compare what changed inside.</li>
+</ul>
+</div></section>
+<!--END-->
