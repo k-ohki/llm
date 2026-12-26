@@ -16,6 +16,7 @@
 | 5〜8 | 単語ベクトル(王様 − 男 + 女)、Attention、最小の言語モデル、Transformer の学習 |
 | 9〜11 | Gemma 3 270M の設計図、重みファイル、動いている途中の値 |
 | 寄り道 | CNN |
+| 修了試験 | 章ごとの点数、PyTorch 実技の採点、合格証 |
 
 ## Google Colab 用コード(`colab/`)
 
@@ -28,6 +29,7 @@
 | `tiny_gpt.py` | 8 | ページ内のモデルと同じ構造を PyTorch で学習 |
 | `gemma_1_header.py` → `gemma_2_embedding.py` | 10 | 重みファイルの目次と必要な行だけを読む |
 | `gemma_3_load.py` → `gemma_4_inspect.py` → `gemma_5_ablate_steer.py` | 11 | 途中の値の取り出し、部品を止める実験、方向の足し込み |
+| `exam.ipynb`(元は `exam.py`) | 修了試験 | 1人ずつ違う PyTorch 実技の課題 |
 
 - 矢印のあるものは、同じノートブックで順に実行してください。
 - Gemma のコードには、[モデルページ](https://huggingface.co/google/gemma-3-270m)での規約への同意と、Hugging Face のトークンが必要です。
@@ -46,9 +48,18 @@ python3 build.py
 | `src/base.html` | もとの版。1〜4・6・7章と CNN の本文、図、英訳はここ |
 | `src/chapters.html` | 5・8〜11章とトップの本文(`日本語¦¦English` の形) |
 | `src/chapters.js` / `src/chapters.css` | 上の章の動く図、確認問題、見た目 |
+| `src/exam.html` / `src/exam.js` / `src/exam.css` | 章末テスト、実技の採点、合格証 |
 | `src/tiny.js` | ページ内で動く小さな Transformer(学習も含む) |
 | `src/tiny_weights.json` | その学習済みの重み |
 | `src/word_vectors.json` | 単語ベクトル266語 |
+
+## 修了試験のしくみ
+
+- 各章100点(理解テスト40点+PyTorch 実技60点)。第1〜11章のすべてで80点以上なら合格証が出ます。
+- 課題は名前と受験番号から作られ、1人ずつ違います。`colab/exam.py` と `src/exam.js` は同じ乱数で同じ課題を作るので、片方を変えたらもう片方も合わせてください。
+- 第4・7・8章は学習済みの重みを提出し、ページがその重みを動かして採点します。
+- 合格証の画像は証拠になりません。証明ファイル(JSON)をページで開くと、最初から採点し直します。
+- 本人が解いたか、コードを誰が書いたかは判定できません。
 
 ## データの出典とライセンス
 

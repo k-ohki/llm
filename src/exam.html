@@ -1,0 +1,27 @@
+<section id="exam" class="view"><div class="band">
+<h2><small>修了試験¦¦Final exam</small><span>分かっていて、作れる人だけの合格証¦¦A certificate for people who understand it and can build it</span></h2>
+<p class="lead">各章を100点で採点します。<b>理解テスト40点</b>(章末、毎回数字が変わる)と、<b>PyTorch 実技60点</b>です。第1〜11章のすべてで80点以上なら合格。理解テストだけでは、どの章も合格できません。¦¦Each chapter is marked out of 100: <b>40 for the understanding test</b> (at the end of the chapter, with new numbers every time) and <b>60 for a PyTorch task</b>. You pass with 80 or more in every one of Chapters 1–11. The understanding test alone is never enough.</p>
+<h3 class="sub"><span class="no">1</span><span>受験の登録¦¦Register</span></h3>
+<div class="panel"><div class="exreg"><label for="exn">名前(合格証に載ります)¦¦Name (printed on the certificate)</label><input type="text" id="exn" class="tin" maxlength="40" autocomplete="off"><label for="exi">受験番号¦¦Candidate ID</label><input type="text" id="exi" class="tin" maxlength="12" autocomplete="off"></div>
+<div class="row"><button class="go" id="exs">この名前で登録¦¦Register</button></div><p class="small" id="exm" aria-live="polite"></p>
+<p class="small">課題の数字は、名前と受験番号から1人ずつ別々に作られます。別の端末で続けるときは、同じ名前と番号を入れてください。どちらもこの端末の中だけに保存され、送信されません。¦¦Your tasks are generated from your name and ID, so everyone gets different ones. To continue on another device, enter the same name and ID. Both stay on this device and are never sent.</p></div>
+<h3 class="sub"><span class="no">2</span><span>章末の理解テストを受ける¦¦Take the understanding tests</span></h3>
+<p>各章のいちばん下にあります。4問で40点。何度でも受け直せますが、数字は毎回変わります。¦¦At the bottom of each chapter: four questions, 40 points. Retake as often as you like; the numbers change every time.</p>
+<h3 class="sub"><span class="no">3</span><span>PyTorch の実技をする¦¦Do the PyTorch tasks</span></h3>
+<p>Google Colab で開き、最初のセルの名前と受験番号を書き換えて、各章の「ここを書く」を埋めます。最後のセルで <b>answers.json</b> ができます。¦¦Open it in Google Colab, set your name and ID in the first cell, and fill in each “ここを書く” (write here) part. The last cell creates <b>answers.json</b>.</p>
+<div class="row"><a class="btn go" href="https://colab.research.google.com/github/k-ohki/llm/blob/main/colab/exam.ipynb">Colab で試験ノートブックを開く¦¦Open the exam notebook in Colab</a></div>
+<details class="code"><summary>試験ノートブックの中身(「# %%」ごとに1セル)¦¦The exam notebook (one cell per “# %%”)</summary><pre>@@exam@@</pre></details>
+<div class="panel" style="margin-top:14px"><label for="exf">answers.json を開いて採点する¦¦Open answers.json to have it marked</label><input type="file" id="exf" style="width:100%;font-size:15px"><p class="small" id="exfm" aria-live="polite"></p></div>
+<h3 class="sub"><span class="no">4</span><span>成績¦¦Your marks</span></h3>
+<div id="ext"></div>
+<h3 class="sub"><span class="no">5</span><span>合格証¦¦Certificate</span></h3>
+<div id="exc"></div>
+<h3 class="sub"><span class="no">6</span><span>ほかの人の合格証を確かめる¦¦Verify someone's certificate</span></h3>
+<p>合格証の絵は、誰でもまねできます。証拠になるのは、いっしょに渡される<b>証明ファイル</b>です。開くと、中の答えと重みをこの場で一から採点し直します。¦¦Anyone can imitate a picture of a certificate. The proof is the <b>evidence file</b> that comes with it: open it here and every answer and weight inside is marked again from scratch.</p>
+<div class="panel"><input type="file" id="exv" style="width:100%;font-size:15px" aria-label="証明ファイル"><div id="exvo" aria-live="polite"></div></div>
+<h3 class="sub"><span class="no">7</span><span>この試験で分かること・分からないこと¦¦What this exam can and cannot show</span></h3>
+<div class="qkv">
+<div><b class="v">確かめている¦¦Checked</b><span>課題は1人ずつ違います。第4・7・8章では学習済みの重みそのものを提出し、見たことのないデータで動かして採点します。第11章は、提出した自分のモデルを測った値と照合します。¦¦Every candidate gets different tasks. In Chapters 4, 7 and 8 you submit trained weights, which are run on data you have not seen or against the best possible score. Chapter 11 is checked against your own submitted model.</span></div>
+<div><b class="q">確かめられない¦¦Not checked</b><span>本人が解いたか、コードを AI や他人が書いたか、別の道具で計算したかまでは分かりません。採点の仕組みも公開されています。資格として使うなら、画面を見ながらの口頭試問を足してください。¦¦It cannot tell who sat the exam, whether an AI or someone else wrote the code, or whether another tool was used. The marking code is public too. If a certificate must carry weight, add a short live interview.</span></div>
+</div>
+</div></section>

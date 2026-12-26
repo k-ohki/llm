@@ -22,7 +22,7 @@
 <ol class="steps">
 <li><b>予想してから触る</b>:スライダーを動かす前に「どうなるはずか」を一言で決めておくと、外れたときに理解が進みます。¦¦<b>Predict, then touch</b>: decide what should happen before you move a slider. Being wrong is where you learn.</li>
 <li><b>数式は図のあと</b>:先に図で動きを見て、それから数字を確かめてください。¦¦<b>Pictures before formulas</b>: watch the movement first, then check the numbers.</li>
-<li><b>章末の確認</b>:2問ずつあります。迷ったら、その節の図に戻れば確かめられます。¦¦<b>Check yourself</b>: two questions end each chapter. If unsure, go back to that section's figure.</li>
+<li><b>章末テストと修了試験</b>:章ごとに100点満点で採点します。11章すべてで80点以上なら<a href="#exam">合格証</a>が出ます。PyTorch の実技が必要です。¦¦<b>Chapter tests and the final exam</b>: each chapter is marked out of 100. Score 80 or more in all 11 to earn the <a href="#exam">certificate</a>. PyTorch work is required.</li>
 <li><b>コード</b>:各章の Python はコピーして Google Colab に貼れば動きます。第1〜4章と寄り道の短いコードは、同じノートブックで上から順に実行してください。¦¦<b>Code</b>: paste each chapter's Python into Google Colab. Run the short snippets of Chapters 1–4 and the side trip in order in one notebook. Code comments are in Japanese.</li>
 </ol>
 </div></section>
@@ -84,7 +84,28 @@
 </ul>
 <p class="note">真ん中を取る方法は単純なので、「塩ラーメン」と「ラーメン塩」が同じ点になります。LLM は語順も見ながら Attention で意味を組み立てるので、この2つを区別できます(第6章・第8章)。¦¦Taking the midpoint is crude: “salt ramen” and “ramen salt” land on the same point. An LLM builds meaning with Attention while seeing word order, so it can tell them apart (Chapters 6 and 8).</p>
 
-<h3 class="sub"><span class="no">5.4</span><span>単語の計算機:王様 + 女性 = 女王?¦¦Word calculator: king + woman = queen?</span></h3>
+<h3 class="sub"><span class="no">5.4</span><span>全体として、どれくらい似ている?¦¦How similar are two words, overall?</span></h3>
+<p>1つの軸だけでなく、300個の数すべてを使って比べ、点数を付ける方法です。3段階で行います。¦¦Instead of one axis, this compares all 300 numbers and gives a score, in three steps.</p>
+<ol class="steps">
+<li><b>共通部分を引く</b>:どの単語にも共通する成分があり、無関係な2語でも平均して 0.17 ほどになります。全単語の平均を引いて、それを除きます。¦¦<b>Remove what all words share</b>: every word contains a common component, so even unrelated pairs score about 0.17. Subtracting the average of all words removes it.</li>
+<li><b>コサイン類似度を測る</b>:300個の数すべてで、向きのそろい方を見ます。¦¦<b>Measure cosine similarity</b> across all 300 numbers.</li>
+<li><b>順位に直す</b>:266語から作れる全 35,245 ペアの中で、上位何%かを見ます。「0.44」だけでは高いか低いか分かりませんが、「上位1%」なら分かります。¦¦<b>Turn it into a rank</b>: where does it stand among all 35,245 pairs of our 266 words? “0.44” means little on its own; “top 1%” is clear.</li>
+</ol>
+<div class="demo">
+ <div class="fig"><canvas id="simh" aria-label="類似度の分布"></canvas></div>
+ <div class="panel"><h3>2語を採点する¦¦Score two words</h3>
+  <div class="calcrow" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)"><select id="sma" aria-label="A"></select><span>×</span><select id="smb" aria-label="B"></select></div>
+  <div class="row"><button class="go" id="smr">2語をランダムに選ぶ¦¦Pick two at random</button><button data-p="暑い,寒い">暑い × 寒い¦¦hot × cold</button><button data-p="塩,味噌">塩 × 味噌¦¦salt × miso</button><button data-p="王様,数学">王様 × 数学¦¦king × maths</button></div>
+  <div class="read" id="smo"></div></div>
+</div>
+<h4 class="big">ランダムに選んで、類似度ランキング10¦¦Pick at random: similarity top 10</h4>
+<div class="panel"><div class="row" id="rkm"></div><p class="small" id="rkp"></p><div class="demo3" style="margin-bottom:0"><div><h4 id="rkh1"></h4><div class="bars wide" id="rk1"></div></div><div><h4 id="rkh2"></h4><div class="bars wide" id="rk2"></div></div></div></div>
+<h4 class="big">いちばん似ていない言葉の見つけ方¦¦How to find the least similar word</h4>
+<p>同じ計算の結果を、<b>小さい順</b>に並べるだけです。ただし、出てくるのは反対語ではありません。「暑い」と「寒い」は、天気の話の同じ場所に入る言葉なので、35,245ペアの中でもとくに<b>似ている</b>組です。いちばん似ていないのは、話題がまるで違う言葉です。¦¦Sort the same scores in <b>ascending</b> order. What comes out is not the opposite. “Hot” and “cold” fill the same slot in talk about the weather, so they are among the <b>most similar</b> of all 35,245 pairs. The least similar words come from unrelated topics.</p>
+<div class="panel" id="lst"></div>
+<p class="small">順位は、この266語の中での話です。集める単語を変えれば、平均も順位も変わります。¦¦Ranks hold only within these 266 words. A different set would change the average and the ranks.</p>
+
+<h3 class="sub"><span class="no">5.5</span><span>単語の計算機:王様 + 女性 = 女王?¦¦Word calculator: king + woman = queen?</span></h3>
 <p>ベクトルなので足し算と引き算ができます。まず「王様 + 女性」を試し、次に「王様 − 男 + 女」と比べてください。結果は、答えのベクトルにいちばん向きが近い単語です。¦¦Vectors can be added and subtracted. Try “king + woman” first, then compare “king − man + woman”. The result is whichever word points most nearly the same way as the answer vector.</p>
 <div class="demo">
  <div class="fig"><canvas id="wpar" aria-label="ベクトルの平行四辺形"></canvas></div>
@@ -104,7 +125,7 @@
 <p class="small">「女 − 男」の矢印と、ほかの組の矢印の向きの近さ。無関係な組はほぼ0、男女の組はどれもはっきりプラスです。同じではないけれど、そろっている。だから計算が「だいたい」当たります。¦¦How well each pair's arrow lines up with “woman − man”. Unrelated pairs are near 0; every male/female pair is clearly positive. Not identical, but aligned, which is why the arithmetic works approximately.</p>
 <div class="bars wide" id="wdir"></div></div>
 
-<h3 class="sub"><span class="no">5.5</span><span>誰がこの数字を決めたのか¦¦Who chose these numbers?</span></h3>
+<h3 class="sub"><span class="no">5.6</span><span>誰がこの数字を決めたのか¦¦Who chose these numbers?</span></h3>
 <p>人は決めていません。「<b>周りに出てくる単語が似ていれば、似たベクトルにする</b>」という練習(第3章の勾配降下)を大量の文章で行った結果です。「王様」と「女王」は「城・国・治める」と一緒に出て、「女王」と「女」は「彼女・母」と一緒に出ます。この2種類の似方が、2つの別々の方向として残ります。¦¦No human did. They come from training (Chapter 3's gradient descent) on a simple goal: <b>words with similar neighbours get similar vectors</b>. “King” and “queen” both appear near “castle, country, rule”; “queen” and “woman” both appear near “she, mother”. Those two kinds of similarity survive as two separate directions.</p>
 <div class="qkv">
 <div><b class="q">うまくいかないこと¦¦Where it fails</b><span>「子猫 − 猫 + 犬 = 子犬」は当たりますが、「北京 − 中国 + エジプト」はカイロではなくアテネになります。王様の式も、1位は王女で女王は2位。「だいたい当たる」計算です。¦¦“Kitten − cat + dog = puppy” works, but “Beijing − China + Egypt” gives Athens, not Cairo. Even the king example ranks princess first and queen second. It is right only approximately.</span></div>

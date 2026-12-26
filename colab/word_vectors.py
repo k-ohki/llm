@@ -33,3 +33,18 @@ for b in TASTES[1:]:
           '| ラーメンの平均から', cos(bowl('塩') - mean, bowl(b) - mean))
 print('対照実験 塩ラーメン × 電車ラーメン', cos(bowl('塩'), bowl('電車')))   # 「ラーメン」を共有するだけで出る値
 print('塩ラーメン × 寿司', cos(bowl('塩'), vec('寿司')))
+
+# ---------- 全体としての類似度:平均を引く → コサイン → 全ペア中の順位 ----------
+import random
+Z = E - E.mean(0); Z /= np.linalg.norm(Z, axis=1, keepdims=True)
+S = Z @ Z.T                                                  # 全ペアの類似度 = 行列の積1回
+i, j = np.triu_indices(len(WORDS), 1); pairs = S[i, j]
+def score(a, b):
+    s = S[WORDS.index(a), WORDS.index(b)]
+    print(a, '×', b, round(float(s), 2), f'上位 {(pairs >= s).mean() * 100:.1f}%')
+def ranking(word=None, top=10):                              # 省略するとランダムに1語選ぶ
+    word = word or random.choice(WORDS); o = np.argsort(-S[WORDS.index(word)])
+    o = [k for k in o if WORDS[k] != word]
+    print(f'「{word}」に似ている:', [WORDS[k] for k in o[:top]]); print(f'「{word}」に似ていない:', [WORDS[k] for k in o[::-1][:top]])
+score('暑い', '寒い'); ranking()
+k = pairs.argmin(); print('いちばん似ていない2語:', WORDS[i[k]], WORDS[j[k]], round(float(pairs[k]), 2))
