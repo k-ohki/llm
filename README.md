@@ -2,7 +2,9 @@
 
 行列1枚から始めて、小さな Transformer を学習させ、最後に Gemma 3 270M の重みファイルを開くまでを、図を動かしながら学ぶ教材です。日本語と英語を切り替えられます。
 
-公開ページ: https://claude.ai/artifact/U9Qm9JtQJkbBifco9F8eY4
+**▶ 教材を開く: https://k-ohki.github.io/llm/**
+
+同じ内容を claude.ai でも公開しています: https://claude.ai/artifact/U9Qm9JtQJkbBifco9F8eY4
 
 ## 開き方
 
